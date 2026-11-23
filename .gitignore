@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Estado local del proyecto
+PROJECT_STATUS.local.md

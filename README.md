@@ -9,6 +9,7 @@ Aplicación web para gestionar tareas activas. Está desarrollada con Spring Boo
 - Spring MVC y Thymeleaf
 - Spring Data JPA
 - Spring Security
+- Spring Mail (SMTP)
 - Flyway
 - H2 (base de datos en memoria)
 - Gradle
@@ -21,15 +22,34 @@ No es necesario instalar Gradle: el proyecto incluye el *wrapper* (`gradlew`).
 
 ## Ejecutar la aplicación
 
+Para cifrar los correos de las cuentas, define dos claves distintas de 32 bytes codificadas en Base64:
+
 ```bash
+export APP_EMAIL_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+export APP_EMAIL_HMAC_KEY="$(openssl rand -base64 32)"
 ./gradlew bootRun
 ```
+
+Guarda esas claves de forma segura: son necesarias para descifrar los correos ya registrados y localizar cuentas por correo.
 
 Después, abre [http://localhost:8080/app/tasks](http://localhost:8080/app/tasks).
 
 La base de datos H2 se crea en memoria, por lo que su contenido se reinicia al detener la aplicación. La consola está disponible en [http://localhost:8080/h2-console](http://localhost:8080/h2-console).
 
 El esquema se crea y actualiza mediante las migraciones de Flyway en `src/main/resources/db/migration`. Hibernate solo valida el esquema resultante.
+
+En el perfil local predeterminado (`dev`), los enlaces de verificación se imprimen en los logs. Para enviar correos reales mediante SMTP, activa el perfil `smtp` y proporciona configuración externa:
+
+```bash
+export SPRING_PROFILES_ACTIVE=smtp
+export SPRING_MAIL_HOST=smtp.ejemplo.com
+export SPRING_MAIL_PORT=587
+export SPRING_MAIL_USERNAME=no-reply@ejemplo.com
+export SPRING_MAIL_PASSWORD='tu-contraseña-smtp'
+export APP_MAIL_FROM=no-reply@ejemplo.com
+export SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
+export SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+```
 
 | Campo | Valor |
 | --- | --- |
@@ -70,7 +90,17 @@ Finalizar una tarea no la elimina de la base de datos: se registra su fecha de f
 | `/app/tasks/{id}` | Detalle de una tarea. |
 | `/app/tasks/{id}/edit` | Edición de una tarea. |
 
-La autenticación web usa el formulario de inicio de sesión predeterminado de Spring Security.
+La autenticación web usa una pantalla propia en `/login`, con enlaces para crear una cuenta o reenviar la verificación.
+
+## Registro y verificación de correo
+
+Las cuentas nuevas siempre se crean con el rol `USER` y permanecen desactivadas hasta confirmar el correo.
+
+- Registro web: `/register`
+- Confirmación del enlace: `/verify-email?token={token}`
+- Reenvío de enlace: `/resend-verification`
+
+Los enlaces vencen tras 24 horas, solo se pueden usar una vez y se guardan como hashes. Los correos de las cuentas se cifran con AES-GCM; un HMAC-SHA-256 independiente permite buscar y asegurar su unicidad sin guardarlos en claro.
 
 ## API REST
 
@@ -84,6 +114,9 @@ Los endpoints requieren autenticación. Se puede utilizar HTTP Basic.
 | `PUT` | `/tasks/{id}` | Actualiza una tarea autorizada. |
 | `DELETE` | `/tasks/{id}` | Finaliza una tarea propia (`USER`). |
 | `GET` | `/users?query={texto}` | Busca usuarios (`ADMIN`). |
+| `POST` | `/api/public/registration` | Registra una cuenta pendiente de verificar. |
+| `POST` | `/api/public/registration/verify-email` | Verifica una cuenta con un token. |
+| `POST` | `/api/public/registration/resend-verification` | Reenvía un enlace si la cuenta está pendiente. |
 
 Ejemplo de creación de tarea:
 

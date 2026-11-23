@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificacion | Track</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="container narrow">
+    <section class="detail-panel">
+        <p class="alert success" th:if="${verificationSuccessful}">Correo verificado correctamente.</p>
+        <p class="field-error" th:if="${!verificationSuccessful}" th:text="${errorMessage}"></p>
+        <h1 th:text="${verificationSuccessful ? 'Tu cuenta esta lista' : 'No fue posible verificar la cuenta'}"></h1>
+        <a class="button primary" th:if="${verificationSuccessful}" th:href="@{/login}">Iniciar sesion</a>
+        <a class="button secondary" th:if="${!verificationSuccessful}" th:href="@{/resend-verification}">Reenviar verificacion</a>
+    </section>
+</main>
+</body>
+</html>

@@ -65,7 +65,11 @@ class TaskRepositoryTest {
     }
 
     private UserAccount user(String username) {
-        return userAccountRepository.save(new UserAccount(username, username + "@example.test", "encoded", Role.USER));
+        return userAccountRepository.save(new UserAccount(
+                username,
+                new org.javigamer.user.EmailAddressProtector.ProtectedEmail("cipher-" + username, username.repeat(8)),
+                "encoded",
+                Role.USER));
     }
 
     private Task task(UserAccount owner, String name, LocalDateTime startedAt) {

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reenviar verificacion | Track</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="container narrow">
+    <section class="detail-panel">
+        <p class="eyebrow">Cuenta pendiente</p>
+        <h1>Reenviar verificacion</h1>
+        <p class="alert success" th:if="${successMessage}" th:text="${successMessage}"></p>
+        <form class="task-form" th:action="@{/resend-verification}" th:object="${resendVerificationForm}" method="post">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Correo</span>
+                <input type="email" th:field="*{email}" maxlength="254" autocomplete="email" required autofocus>
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </label>
+            <div class="form-actions">
+                <button class="button primary" type="submit">Reenviar enlace</button>
+                <a class="button secondary" th:href="@{/login}">Volver</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

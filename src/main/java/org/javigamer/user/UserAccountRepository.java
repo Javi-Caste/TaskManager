@@ -11,7 +11,9 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     boolean existsByUsername(String username);
 
-    boolean existsByEmail(String email);
+    Optional<UserAccount> findByEmailLookupHash(String emailLookupHash);
+
+    List<UserAccount> findAllByLegacyEmailIsNotNull();
 
     List<UserAccount> findByUsernameContainingIgnoreCaseOrderByUsernameAsc(String username);
 }

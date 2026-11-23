@@ -1,18 +1,25 @@
 package org.javigamer.user;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+@Order(1)
 public class UserDataInitializer implements CommandLineRunner {
 
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailAddressProtector emailAddressProtector;
 
-    public UserDataInitializer(UserAccountRepository userAccountRepository, PasswordEncoder passwordEncoder) {
+    public UserDataInitializer(
+            UserAccountRepository userAccountRepository,
+            PasswordEncoder passwordEncoder,
+            EmailAddressProtector emailAddressProtector) {
         this.userAccountRepository = userAccountRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailAddressProtector = emailAddressProtector;
     }
 
     @Override
@@ -24,7 +31,13 @@ public class UserDataInitializer implements CommandLineRunner {
 
     private void createUserIfMissing(String username, String email, String password, Role role) {
         if (!userAccountRepository.existsByUsername(username)) {
-            userAccountRepository.save(new UserAccount(username, email, passwordEncoder.encode(password), role));
+            UserAccount user = new UserAccount(
+                    username,
+                    emailAddressProtector.protect(email),
+                    passwordEncoder.encode(password),
+                    role);
+            user.markEmailVerified(java.time.LocalDateTime.now());
+            userAccountRepository.save(user);
         }
     }
 }

@@ -27,11 +27,16 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/css/**", "/js/**", "/h2-console/**").permitAll()
+                        .requestMatchers(
+                                "/css/**", "/js/**", "/h2-console/**",
+                                "/register", "/register/**", "/verify-email", "/resend-verification",
+                                "/api/public/registration/**")
+                        .permitAll()
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults())
+                .formLogin(formLogin -> formLogin.loginPage("/login").permitAll())
                 .httpBasic(Customizer.withDefaults())
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/tasks/**", "/users/**", "/h2-console/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        "/tasks/**", "/users/**", "/api/public/**", "/h2-console/**"))
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()));
 
         return http.build();

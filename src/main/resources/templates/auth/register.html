@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta | Track</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="container narrow">
+    <section class="detail-panel">
+        <p class="eyebrow">Track</p>
+        <h1>Crear cuenta</h1>
+        <form class="task-form" th:action="@{/register}" th:object="${registrationForm}" method="post">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Usuario</span>
+                <input type="text" th:field="*{username}" maxlength="80" autocomplete="username" required autofocus>
+                <small class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+            </label>
+            <label>
+                <span>Correo</span>
+                <input type="email" th:field="*{email}" maxlength="254" autocomplete="email" required>
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </label>
+            <label>
+                <span>Contrasena</span>
+                <input type="password" th:field="*{password}" autocomplete="new-password" required>
+                <small>Minimo 12 caracteres, mayuscula, minuscula, numero y simbolo.</small>
+                <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+            </label>
+            <label>
+                <span>Confirmar contrasena</span>
+                <input type="password" th:field="*{passwordConfirmation}" autocomplete="new-password" required>
+                <small class="field-error" th:if="${#fields.hasErrors('passwordConfirmation')}" th:errors="*{passwordConfirmation}"></small>
+            </label>
+            <div class="form-actions">
+                <button class="button primary" type="submit">Crear cuenta</button>
+                <a class="button secondary" th:href="@{/login}">Volver</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

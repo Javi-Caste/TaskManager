@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesion | Track</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="container narrow">
+    <section class="detail-panel">
+        <p class="eyebrow">Track</p>
+        <h1>Iniciar sesion</h1>
+        <p class="field-error" th:if="${param.error}">Usuario o contrasena incorrectos, o cuenta sin verificar.</p>
+        <p class="alert success" th:if="${param.logout}">Sesion cerrada correctamente.</p>
+        <form class="task-form" th:action="@{/login}" method="post">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Usuario</span>
+                <input type="text" name="username" autocomplete="username" required autofocus>
+            </label>
+            <label>
+                <span>Contrasena</span>
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <div class="form-actions">
+                <button class="button primary" type="submit">Entrar</button>
+            </div>
+        </form>
+        <p><a th:href="@{/register}">Crear cuenta</a> · <a th:href="@{/resend-verification}">Reenviar verificacion</a></p>
+    </section>
+</main>
+</body>
+</html>

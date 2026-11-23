@@ -237,7 +237,11 @@ class TaskPageControllerTest {
     }
 
     private UserAccount user(String username) {
-        return new UserAccount(username, username + "@example.test", "encoded", Role.USER);
+        return new UserAccount(
+                username,
+                new org.javigamer.user.EmailAddressProtector.ProtectedEmail("cipher-" + username, username.repeat(8)),
+                "encoded",
+                Role.USER);
     }
 
     private TestingAuthenticationToken authenticatedOwner() {

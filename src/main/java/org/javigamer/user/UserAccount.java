@@ -28,10 +28,19 @@ public class UserAccount {
     @Column(nullable = false, unique = true, length = 80)
     private String username;
 
+    @Column(name = "legacy_email", length = 254)
+    private String legacyEmail;
+
     @NotBlank
-    @Size(max = 254)
-    @Column(nullable = false, unique = true, length = 254)
-    private String email;
+    @Column(name = "email_ciphertext", length = 2048)
+    private String emailCiphertext;
+
+    @NotBlank
+    @Column(name = "email_lookup_hash", unique = true, length = 64)
+    private String emailLookupHash;
+
+    @Column(name = "email_verified_at")
+    private LocalDateTime emailVerifiedAt;
 
     @NotBlank
     @Column(nullable = false)
@@ -54,9 +63,9 @@ public class UserAccount {
     protected UserAccount() {
     }
 
-    public UserAccount(String username, String email, String password, Role role) {
+    public UserAccount(String username, EmailAddressProtector.ProtectedEmail protectedEmail, String password, Role role) {
         this.username = username;
-        this.email = email;
+        setEmailProtection(protectedEmail);
         this.password = password;
         this.role = role;
     }
@@ -89,12 +98,37 @@ public class UserAccount {
         this.username = username;
     }
 
-    public String getEmail() {
-        return email;
+    public String getEmailCiphertext() {
+        return emailCiphertext;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public String getEmailLookupHash() {
+        return emailLookupHash;
+    }
+
+    public String getLegacyEmail() {
+        return legacyEmail;
+    }
+
+    public void setEmailProtection(EmailAddressProtector.ProtectedEmail protectedEmail) {
+        emailCiphertext = protectedEmail.ciphertext();
+        emailLookupHash = protectedEmail.lookupHash();
+    }
+
+    public void clearLegacyEmail() {
+        legacyEmail = null;
+    }
+
+    public LocalDateTime getEmailVerifiedAt() {
+        return emailVerifiedAt;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    public void markEmailVerified(LocalDateTime verifiedAt) {
+        emailVerifiedAt = verifiedAt;
     }
 
     public String getPassword() {

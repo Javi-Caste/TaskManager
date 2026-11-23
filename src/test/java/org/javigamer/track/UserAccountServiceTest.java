@@ -23,7 +23,11 @@ class UserAccountServiceTest {
 
     @Test
     void disabledAccountIsReturnedAsDisabledToSpringSecurity() {
-        UserAccount account = new UserAccount("javi", "javi@example.test", "encoded-password", Role.USER);
+        UserAccount account = new UserAccount(
+                "javi",
+                new org.javigamer.user.EmailAddressProtector.ProtectedEmail("cipher-javi", "a".repeat(64)),
+                "encoded-password",
+                Role.USER);
         account.setEnabled(false);
         when(userAccountRepository.findByUsername("javi")).thenReturn(Optional.of(account));
 

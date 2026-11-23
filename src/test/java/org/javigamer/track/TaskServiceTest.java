@@ -271,7 +271,11 @@ class TaskServiceTest {
     }
 
     private UserAccount user(Long id, String username) {
-        UserAccount user = new UserAccount(username, username.toLowerCase() + "@example.test", "encoded", Role.USER);
+        UserAccount user = new UserAccount(
+                username,
+                new org.javigamer.user.EmailAddressProtector.ProtectedEmail("cipher-" + username, username.repeat(8)),
+                "encoded",
+                Role.USER);
         user.setId(id);
         return user;
     }
