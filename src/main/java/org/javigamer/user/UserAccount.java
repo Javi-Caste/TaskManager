@@ -131,6 +131,10 @@ public class UserAccount {
         emailVerifiedAt = verifiedAt;
     }
 
+    public void clearEmailVerification() {
+        emailVerifiedAt = null;
+    }
+
     public String getPassword() {
         return password;
     }

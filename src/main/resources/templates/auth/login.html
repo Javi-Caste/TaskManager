@@ -13,6 +13,10 @@
         <h1>Iniciar sesion</h1>
         <p class="field-error" th:if="${param.error}">Usuario o contrasena incorrectos, o cuenta sin verificar.</p>
         <p class="alert success" th:if="${param.logout}">Sesion cerrada correctamente.</p>
+        <p class="alert success" th:if="${param.profileUpdated}">Perfil actualizado. Inicia sesion con tu nuevo usuario.</p>
+        <p class="alert success" th:if="${param.profileUpdatedVerificationRequired}">Confirma tu nuevo correo antes de iniciar sesion.</p>
+        <p class="alert success" th:if="${param.passwordChanged}">Contrasena actualizada. Inicia sesion de nuevo.</p>
+        <p class="alert success" th:if="${param.passwordReset}">Contrasena restablecida. Ya puedes iniciar sesion.</p>
         <form class="task-form" th:action="@{/login}" method="post">
             <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <label>
@@ -27,7 +31,7 @@
                 <button class="button primary" type="submit">Entrar</button>
             </div>
         </form>
-        <p><a th:href="@{/register}">Crear cuenta</a> · <a th:href="@{/resend-verification}">Reenviar verificacion</a></p>
+        <p><a th:href="@{/register}">Crear cuenta</a> · <a th:href="@{/resend-verification}">Reenviar verificacion</a> · <a th:href="@{/forgot-password}">Olvide mi contrasena</a></p>
     </section>
 </main>
 </body>

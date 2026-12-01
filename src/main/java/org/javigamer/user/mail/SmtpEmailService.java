@@ -1,4 +1,4 @@
-package org.javigamer.user;
+package org.javigamer.user.mail;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -26,6 +26,17 @@ public class SmtpEmailService implements EmailService {
         message.setSubject("Confirma tu cuenta de Track");
         message.setText("Hola " + username + ",\n\nConfirma tu cuenta abriendo este enlace:\n"
                 + verificationUrl + "\n\nEl enlace vence en 24 horas.");
+        mailSender.send(message);
+    }
+
+    @Override
+    public void sendPasswordResetEmail(String recipientEmail, String username, String resetUrl) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(recipientEmail);
+        message.setSubject("Restablece tu contrasena de Track");
+        message.setText("Hola " + username + ",\n\nPuedes establecer una contrasena nueva aqui:\n"
+                + resetUrl + "\n\nEl enlace vence en 30 minutos.");
         mailSender.send(message);
     }
 }

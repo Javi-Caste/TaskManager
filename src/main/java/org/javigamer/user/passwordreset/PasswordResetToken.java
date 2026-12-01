@@ -1,4 +1,4 @@
-package org.javigamer.user;
+package org.javigamer.user.passwordreset;
 
 import java.time.LocalDateTime;
 
@@ -12,9 +12,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import org.javigamer.user.UserAccount;
+
+/**
+ * Token de recuperación persistido como hash, con caducidad y uso único.
+ */
 @Entity
-@Table(name = "email_verification_tokens")
-public class EmailVerificationToken {
+@Table(name = "password_reset_tokens")
+public class PasswordResetToken {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,10 +40,10 @@ public class EmailVerificationToken {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected EmailVerificationToken() {
+    protected PasswordResetToken() {
     }
 
-    public EmailVerificationToken(UserAccount userAccount, String tokenHash, LocalDateTime expiresAt,
+    public PasswordResetToken(UserAccount userAccount, String tokenHash, LocalDateTime expiresAt,
             LocalDateTime createdAt) {
         this.userAccount = userAccount;
         this.tokenHash = tokenHash;
@@ -50,23 +55,12 @@ public class EmailVerificationToken {
         return userAccount;
     }
 
-    public String getTokenHash() {
-        return tokenHash;
-    }
-
-    public LocalDateTime getExpiresAt() {
-        return expiresAt;
-    }
-
-    public LocalDateTime getUsedAt() {
-        return usedAt;
+    public boolean isUsableAt(LocalDateTime time) {
+        // expiresAt es exclusivo: el token deja de ser válido exactamente al vencer.
+        return usedAt == null && expiresAt.isAfter(time);
     }
 
     public void markUsed(LocalDateTime usedAt) {
         this.usedAt = usedAt;
-    }
-
-    public boolean isUsableAt(LocalDateTime time) {
-        return usedAt == null && expiresAt.isAfter(time);
     }
 }

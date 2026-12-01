@@ -1,8 +1,9 @@
-package org.javigamer.user;
+package org.javigamer.user.registration;
 
 import java.util.List;
 import java.util.Optional;
 
+import org.javigamer.user.UserAccount;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EmailVerificationTokenRepository extends JpaRepository<EmailVerificationToken, Long> {

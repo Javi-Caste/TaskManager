@@ -10,7 +10,10 @@
 <body>
 <header class="topbar">
     <a class="brand" th:href="@{/app/tasks}">Track</a>
-    <a class="button primary" th:if="${canCreateTasks}" th:href="@{/app/tasks/new}">Nueva tarea</a>
+    <div>
+        <a class="button secondary" th:href="@{/app/settings}">Configuracion</a>
+        <a class="button primary" th:if="${canCreateTasks}" th:href="@{/app/tasks/new}">Nueva tarea</a>
+    </div>
 </header>
 
 <main class="container">

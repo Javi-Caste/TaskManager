@@ -30,6 +30,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/css/**", "/js/**", "/h2-console/**",
                                 "/register", "/register/**", "/verify-email", "/resend-verification",
+                                "/forgot-password", "/reset-password",
                                 "/api/public/registration/**")
                         .permitAll()
                         .anyRequest().authenticated())

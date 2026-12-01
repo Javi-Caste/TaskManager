@@ -15,6 +15,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+/**
+ * Protege direcciones de correo mediante cifrado AES-GCM y firmas HMAC-SHA256.
+ * <p>
+ * El cifrado permite recuperar la direccion original, mientras que el HMAC
+ * proporciona una representacion estable para busquedas sin exponer el correo
+ * en texto plano.
+ * </p>
+ */
 @Component
 public class EmailAddressProtector {
 
@@ -27,6 +35,14 @@ public class EmailAddressProtector {
     private final SecretKeySpec hmacKey;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    /**
+     * Crea el protector a partir de las claves Base64 configuradas por la
+     * aplicacion.
+     *
+     * @param encodedEncryptionKey clave AES codificada en Base64 y compuesta por 32 bytes
+     * @param encodedHmacKey clave HMAC-SHA256 codificada en Base64 y compuesta por 32 bytes
+     * @throws IllegalStateException si alguna clave no tiene el formato o longitud requeridos
+     */
     public EmailAddressProtector(
             @Value("${app.security.email-encryption-key}") String encodedEncryptionKey,
             @Value("${app.security.email-hmac-key}") String encodedHmacKey) {
@@ -34,11 +50,26 @@ public class EmailAddressProtector {
         hmacKey = new SecretKeySpec(decodeKey(encodedHmacKey, "HMAC"), HMAC_ALGORITHM);
     }
 
+    /**
+     * Normaliza, cifra y genera el identificador HMAC de una direccion de correo.
+     *
+     * @param email direccion de correo que se desea proteger
+     * @return datos cifrado y hash de busqueda asociados al correo
+     * @throws IllegalArgumentException si el correo esta vacio o contiene solo espacios
+     * @throws IllegalStateException si no es posible cifrar o calcular el HMAC
+     */
     public ProtectedEmail protect(String email) {
         String normalizedEmail = normalize(email);
         return new ProtectedEmail(encrypt(normalizedEmail), hmac(normalizedEmail));
     }
 
+    /**
+     * Recupera una direccion de correo a partir de su texto cifrado.
+     *
+     * @param ciphertext contenido cifrado codificado en Base64 sin relleno
+     * @return direccion de correo descifrada
+     * @throws IllegalStateException si el texto cifrado no es valido o no puede descifrarse
+     */
     public String decrypt(String ciphertext) {
         try {
             byte[] payload = Base64.getUrlDecoder().decode(ciphertext);
@@ -56,6 +87,14 @@ public class EmailAddressProtector {
         }
     }
 
+    /**
+     * Calcula el identificador HMAC normalizado de una direccion de correo.
+     *
+     * @param email direccion de correo que se desea representar
+     * @return identificador HMAC expresado como texto hexadecimal
+     * @throws IllegalArgumentException si el correo esta vacio o contiene solo espacios
+     * @throws IllegalStateException si no es posible calcular el HMAC
+     */
     public String hmac(String email) {
         try {
             Mac mac = Mac.getInstance(HMAC_ALGORITHM);
@@ -66,6 +105,13 @@ public class EmailAddressProtector {
         }
     }
 
+    /**
+     * Elimina espacios externos y convierte la direccion a minusculas.
+     *
+     * @param email direccion de correo que se desea normalizar
+     * @return direccion normalizada
+     * @throws IllegalArgumentException si el correo esta vacio o contiene solo espacios
+     */
     public String normalize(String email) {
         if (!StringUtils.hasText(email)) {
             throw new IllegalArgumentException("El correo es obligatorio");
@@ -73,6 +119,14 @@ public class EmailAddressProtector {
         return email.strip().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Cifra una direccion con AES-GCM y devuelve el resultado en Base64 seguro
+     * para URL.
+     *
+     * @param email direccion normalizada que se desea cifrar
+     * @return vector de inicializacion y texto cifrado codificados en Base64
+     * @throws IllegalStateException si no es posible realizar el cifrado
+     */
     private String encrypt(String email) {
         try {
             byte[] initializationVector = new byte[GCM_INITIALIZATION_VECTOR_LENGTH];
@@ -91,6 +145,14 @@ public class EmailAddressProtector {
         }
     }
 
+    /**
+     * Decodifica una clave Base64 y verifica que tenga exactamente 32 bytes.
+     *
+     * @param encodedKey clave codificada en Base64
+     * @param keyName nombre descriptivo de la clave para el mensaje de error
+     * @return bytes decodificados de la clave
+     * @throws IllegalStateException si la clave no es Base64 valida o no mide 32 bytes
+     */
     private byte[] decodeKey(String encodedKey, String keyName) {
         try {
             byte[] key = Base64.getDecoder().decode(encodedKey);
@@ -103,6 +165,12 @@ public class EmailAddressProtector {
         }
     }
 
+    /**
+     * Convierte bytes a su representacion hexadecimal en minusculas.
+     *
+     * @param bytes bytes que se desean convertir
+     * @return representacion hexadecimal
+     */
     private String toHex(byte[] bytes) {
         StringBuilder hex = new StringBuilder(bytes.length * 2);
         for (byte value : bytes) {
@@ -111,6 +179,12 @@ public class EmailAddressProtector {
         return hex.toString();
     }
 
+    /**
+     * Contiene los datos protegidos asociados a una direccion de correo.
+     *
+     * @param ciphertext direccion cifrada con AES-GCM
+     * @param lookupHash identificador HMAC utilizable para realizar busquedas
+     */
     public record ProtectedEmail(String ciphertext, String lookupHash) {
     }
 }

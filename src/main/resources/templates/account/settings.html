@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuracion | Track</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/app/tasks}">Track</a>
+    <a class="button secondary" th:href="@{/app/tasks}">Volver</a>
+</header>
+
+<main class="container narrow">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Cuenta</p>
+            <h1>Configuracion</h1>
+        </div>
+    </div>
+
+    <p class="alert success" th:if="${successMessage}" th:text="${successMessage}"></p>
+
+    <section class="detail-panel">
+        <h2>Perfil</h2>
+        <p>Rol: <strong th:text="${accountSettings.role}">USER</strong></p>
+        <p th:if="${!accountSettings.emailVerified}" class="field-error">Tu correo esta pendiente de verificacion.</p>
+        <form class="task-form" th:action="@{/app/settings/profile}" th:object="${profileUpdateForm}" method="post">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Usuario</span>
+                <input type="text" th:field="*{username}" maxlength="80" autocomplete="username" required>
+                <small class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+            </label>
+            <label>
+                <span>Correo</span>
+                <input type="email" th:field="*{email}" maxlength="254" autocomplete="email" required>
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </label>
+            <p><small>Cambiar el usuario cerrara tu sesion. Cambiar el correo requerira verificarlo de nuevo.</small></p>
+            <div class="form-actions">
+                <button class="button primary" type="submit">Guardar perfil</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="detail-panel">
+        <h2>Seguridad</h2>
+        <form class="task-form" th:action="@{/app/settings/password}" th:object="${passwordChangeForm}" method="post">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Contrasena actual</span>
+                <input type="password" th:field="*{currentPassword}" autocomplete="current-password" required>
+                <small class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></small>
+            </label>
+            <label>
+                <span>Contrasena nueva</span>
+                <input type="password" th:field="*{password}" autocomplete="new-password" required>
+                <small>Minimo 12 caracteres, mayuscula, minuscula, numero y simbolo.</small>
+                <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+            </label>
+            <label>
+                <span>Confirmar contrasena nueva</span>
+                <input type="password" th:field="*{passwordConfirmation}" autocomplete="new-password" required>
+                <small class="field-error" th:if="${#fields.hasErrors('passwordConfirmation')}" th:errors="*{passwordConfirmation}"></small>
+            </label>
+            <div class="form-actions">
+                <button class="button primary" type="submit">Cambiar contrasena</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

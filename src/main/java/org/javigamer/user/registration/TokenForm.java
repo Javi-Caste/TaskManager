@@ -1,4 +1,4 @@
-package org.javigamer.user;
+package org.javigamer.user.registration;
 
 import jakarta.validation.constraints.NotBlank;
 

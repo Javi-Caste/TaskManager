@@ -14,9 +14,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.UUID;
 
 import org.javigamer.user.EmailAddressProtector;
-import org.javigamer.user.EmailService;
 import org.javigamer.user.UserAccount;
 import org.javigamer.user.UserAccountRepository;
+import org.javigamer.user.mail.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

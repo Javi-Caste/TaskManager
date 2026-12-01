@@ -89,6 +89,7 @@ Finalizar una tarea no la elimina de la base de datos: se registra su fecha de f
 | `/app/tasks/new` | Formulario de creación (solo `USER`). |
 | `/app/tasks/{id}` | Detalle de una tarea. |
 | `/app/tasks/{id}/edit` | Edición de una tarea. |
+| `/app/settings` | Perfil, correo y cambio de contraseña de la cuenta autenticada. |
 
 La autenticación web usa una pantalla propia en `/login`, con enlaces para crear una cuenta o reenviar la verificación.
 
@@ -101,6 +102,18 @@ Las cuentas nuevas siempre se crean con el rol `USER` y permanecen desactivadas 
 - Reenvío de enlace: `/resend-verification`
 
 Los enlaces vencen tras 24 horas, solo se pueden usar una vez y se guardan como hashes. Los correos de las cuentas se cifran con AES-GCM; un HMAC-SHA-256 independiente permite buscar y asegurar su unicidad sin guardarlos en claro.
+
+## Configuración y recuperación de contraseña
+
+Desde `/app/settings`, una persona autenticada puede cambiar su usuario, correo y contraseña. Los cambios de usuario o contraseña cierran la sesión actual. Un cambio de correo desactiva la cuenta hasta que se verifique el nuevo correo.
+
+Para recuperar acceso sin iniciar sesión:
+
+- Solicita un enlace en `/forgot-password`.
+- El enlace de `/reset-password?token={token}` vence tras 30 minutos y se puede usar una única vez.
+- Solicitar otro enlace invalida el anterior.
+
+Las contraseñas nuevas deben tener al menos 12 caracteres e incluir mayúscula, minúscula, número y símbolo.
 
 ## API REST
 
